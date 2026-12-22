@@ -1,0 +1,89 @@
+{% extends "_layouts/cp.twig" %}
+{% set title = "404 Redirects"|t('website-404-redirects') %}
+{% set selectedSubnavItem = 'log' %}
+
+{% block actionButton %}
+    <a class="btn submit add icon" href="{{ cpUrl('website-404-redirects/new') }}">New redirect</a>
+{% endblock %}
+
+{% block content %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:24px">
+        <div class="cs-card" style="padding:16px">
+            <div class="cs-card-heading">Logged paths</div>
+            <div style="font-size:26px;font-weight:600">{{ counts.total }}</div>
+        </div>
+        <div class="cs-card" style="padding:16px">
+            <div class="cs-card-heading">Unresolved</div>
+            <div style="font-size:26px;font-weight:600">{{ counts.unresolved }}</div>
+        </div>
+        <div class="cs-card" style="padding:16px">
+            <div class="cs-card-heading">Redirected</div>
+            <div style="font-size:26px;font-weight:600">{{ counts.redirected }}</div>
+        </div>
+        <div class="cs-card" style="padding:16px">
+            <div class="cs-card-heading">Ignored</div>
+            <div style="font-size:26px;font-weight:600">{{ counts.ignored }}</div>
+        </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+            {% for key, label in {'all': 'All', 'unresolved': 'Unresolved', 'redirected': 'Redirected', 'ignored': 'Ignored'} %}
+                <a class="btn {{ status == key ? 'active' }}" href="{{ cpUrl('website-404-redirects', { status: key, q: q }) }}">{{ label }}</a>
+            {% endfor %}
+        </div>
+        <form method="get" action="{{ cpUrl('website-404-redirects') }}" style="display:flex;gap:8px">
+            <input type="hidden" name="status" value="{{ status }}">
+            <input class="text" type="search" name="q" value="{{ q }}" placeholder="Filter by path…">
+            <button type="submit" class="btn">Search</button>
+        </form>
+    </div>
+
+    {% if rows|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>Path</th>
+                    <th>Hits</th>
+                    <th>First seen</th>
+                    <th>Last seen</th>
+                    <th>Redirect to</th>
+                    <th>Code</th>
+                    <th>Ignored</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                    <tr>
+                        <td>
+                            <a href="{{ cpUrl('website-404-redirects/' ~ r.id) }}"><code>{{ r.path }}</code></a>
+                            {% if r.lastReferer %}
+                                <div style="font-size:12px;color:#7a7f77">referer: {{ r.lastReferer|slice(0, 90) }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.hitCount }}</td>
+                        <td>{{ r.firstSeenAt ?: '—' }}</td>
+                        <td>{{ r.lastSeenAt ?: '—' }}</td>
+                        <td>{{ r.redirectTo ?: '—' }}</td>
+                        <td>{{ r.redirectTo ? r.redirectStatus : '—' }}</td>
+                        <td>{{ r.isIgnored ? 'Yes' : 'No' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if totalPages > 1 %}
+            <div style="display:flex;gap:10px;align-items:center;margin-top:16px">
+                {% if page > 1 %}
+                    <a class="btn" href="{{ cpUrl('website-404-redirects', { status: status, q: q, page: page - 1 }) }}">‹ Previous</a>
+                {% endif %}
+                <span>Page {{ page }} of {{ totalPages }} ({{ total }} rows)</span>
+                {% if page < totalPages %}
+                    <a class="btn" href="{{ cpUrl('website-404-redirects', { status: status, q: q, page: page + 1 }) }}">Next ›</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p>No 404 paths logged yet. Missing URLs will appear here automatically.</p>
+    {% endif %}
+{% endblock %}

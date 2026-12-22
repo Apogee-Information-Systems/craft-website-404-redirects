@@ -1,0 +1,99 @@
+{% import "_includes/forms.twig" as forms %}
+
+{{ forms.lightswitchField({
+    label: 'Enabled'|t('website-404-redirects'),
+    instructions: 'Master switch for redirects and 404 logging.'|t('website-404-redirects'),
+    id: 'enabled',
+    name: 'enabled',
+    on: settings.enabled,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Normalise to lowercase'|t('website-404-redirects'),
+    instructions: 'Lowercase path segments so /Foo and /foo share one row.'|t('website-404-redirects'),
+    id: 'normalizeLowercase',
+    name: 'normalizeLowercase',
+    on: settings.normalizeLowercase,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Log 404s to Craft log'|t('website-404-redirects'),
+    instructions: 'Also write a warning line (category website-404-redirects) to storage/logs for every logged 404.'|t('website-404-redirects'),
+    id: 'logToCraftLog',
+    name: 'logToCraftLog',
+    on: settings.logToCraftLog,
+}) }}
+
+{{ forms.textField({
+    label: 'Max path length'|t('website-404-redirects'),
+    id: 'maxPathLength',
+    name: 'maxPathLength',
+    type: 'number',
+    value: settings.maxPathLength,
+    errors: settings.getErrors('maxPathLength'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Default redirect status'|t('website-404-redirects'),
+    id: 'defaultRedirectStatus',
+    name: 'defaultRedirectStatus',
+    options: [
+        { label: '301 — Moved Permanently', value: 301 },
+        { label: '302 — Found', value: 302 },
+        { label: '307 — Temporary Redirect', value: 307 },
+        { label: '308 — Permanent Redirect', value: 308 },
+    ],
+    value: settings.defaultRedirectStatus,
+}) }}
+
+{{ forms.textField({
+    label: 'Redirect methods'|t('website-404-redirects'),
+    instructions: 'Comma-separated HTTP methods that may trigger database redirects.'|t('website-404-redirects'),
+    id: 'redirectMethods',
+    name: 'redirectMethods',
+    value: settings.redirectMethods,
+}) }}
+
+{{ forms.textField({
+    label: 'Log methods'|t('website-404-redirects'),
+    instructions: 'Comma-separated HTTP methods that may be logged as 404 hits.'|t('website-404-redirects'),
+    id: 'logMethods',
+    name: 'logMethods',
+    value: settings.logMethods,
+}) }}
+
+{{ forms.textareaField({
+    label: 'Excluded path patterns'|t('website-404-redirects'),
+    instructions: 'One pattern per line, matched against the path without a leading slash. `*` matches anything, including slashes.'|t('website-404-redirects'),
+    id: 'excludePatterns',
+    name: 'excludePatterns',
+    value: settings.excludePatterns,
+    rows: 12,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Allow external redirects'|t('website-404-redirects'),
+    instructions: 'Allow absolute http(s) redirect targets from the host allowlist below.'|t('website-404-redirects'),
+    id: 'allowExternalRedirects',
+    name: 'allowExternalRedirects',
+    on: settings.allowExternalRedirects,
+}) }}
+
+{{ forms.textareaField({
+    label: 'Allowed external hosts'|t('website-404-redirects'),
+    instructions: 'One host per line (e.g. example.com). Only used when external redirects are enabled.'|t('website-404-redirects'),
+    id: 'allowedExternalHosts',
+    name: 'allowedExternalHosts',
+    value: settings.allowedExternalHosts,
+    rows: 3,
+}) }}
+
+{{ forms.textField({
+    label: 'Redirect cache TTL (seconds)'|t('website-404-redirects'),
+    instructions: 'How long the active redirect map stays cached. Cleared automatically on save/delete.'|t('website-404-redirects'),
+    id: 'cacheTtl',
+    name: 'cacheTtl',
+    type: 'number',
+    value: settings.cacheTtl,
+    errors: settings.getErrors('cacheTtl'),
+}) }}

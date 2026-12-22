@@ -1,0 +1,99 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+{% set title = record.id ? 'Edit 404 redirect'|t('website-404-redirects') : 'New redirect'|t('website-404-redirects') %}
+{% set selectedSubnavItem = 'log' %}
+{% set crumbs = [
+    { label: '404 Redirects'|t('website-404-redirects'), url: cpUrl('website-404-redirects') },
+    { label: title },
+] %}
+
+{% set statusOptions = [
+    { label: '301 — Moved Permanently', value: 301 },
+    { label: '302 — Found', value: 302 },
+    { label: '307 — Temporary Redirect', value: 307 },
+    { label: '308 — Permanent Redirect', value: 308 },
+] %}
+
+{% block content %}
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('website-404-redirects/redirects/save') }}
+        {{ hiddenInput('id', record.id ?: '') }}
+
+        {% if record.id %}
+            <div class="field">
+                <div class="heading"><label>Path</label></div>
+                <div class="instructions"><p><code>{{ record.path }}</code></p></div>
+            </div>
+        {% else %}
+            {{ forms.textField({
+                label: 'Path'|t('website-404-redirects'),
+                instructions: 'Path to watch, e.g. /old-page/. Normalised to lowercase without a trailing slash.'|t('website-404-redirects'),
+                id: 'path',
+                name: 'path',
+                value: record.path,
+                required: true,
+            }) }}
+        {% endif %}
+
+        {{ forms.textField({
+            label: 'Redirect to'|t('website-404-redirects'),
+            instructions: 'Site path starting with / (or an allowed absolute URL). Leave blank to only log hits.'|t('website-404-redirects'),
+            id: 'redirectTo',
+            name: 'redirectTo',
+            value: record.redirectTo,
+            placeholder: '/new-path/',
+        }) }}
+
+        {{ forms.selectField({
+            label: 'Redirect status'|t('website-404-redirects'),
+            id: 'redirectStatus',
+            name: 'redirectStatus',
+            options: statusOptions,
+            value: record.redirectStatus ?: 301,
+        }) }}
+
+        {{ forms.lightswitchField({
+            label: 'Ignore this path'|t('website-404-redirects'),
+            instructions: 'Ignored paths are not logged, not redirected, and their counters stop updating.'|t('website-404-redirects'),
+            id: 'isIgnored',
+            name: 'isIgnored',
+            on: record.isIgnored ?: false,
+        }) }}
+
+        {{ forms.textareaField({
+            label: 'Notes'|t('website-404-redirects'),
+            id: 'notes',
+            name: 'notes',
+            value: record.notes,
+            rows: 4,
+        }) }}
+
+        <div class="buttons">
+            <button type="submit" class="btn submit">Save</button>
+            <a class="btn" href="{{ cpUrl('website-404-redirects') }}">Back</a>
+        </div>
+    </form>
+
+    {% if record.id %}
+        <hr>
+
+        <h2>Hits</h2>
+        <table class="data fullwidth">
+            <tbody>
+                <tr><th style="width:200px">Hit count</th><td>{{ record.hitCount }}</td></tr>
+                <tr><th>First seen</th><td>{{ record.firstSeenAt ?: '—' }}</td></tr>
+                <tr><th>Last seen</th><td>{{ record.lastSeenAt ?: '—' }}</td></tr>
+                <tr><th>Last referer</th><td>{{ record.lastReferer ?: '—' }}</td></tr>
+            </tbody>
+        </table>
+
+        <hr>
+        <form method="post" onsubmit="return confirm('Delete this row?');">
+            {{ csrfInput() }}
+            {{ actionInput('website-404-redirects/redirects/delete') }}
+            {{ hiddenInput('id', record.id) }}
+            <button type="submit" class="btn delete">Delete</button>
+        </form>
+    {% endif %}
+{% endblock %}

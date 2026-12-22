@@ -1,0 +1,44 @@
+{
+    "name": "apogee/craft-website-404-redirects",
+    "description": "Log public 404 paths and manage 301 redirects from the Craft CMS control panel",
+    "type": "craft-plugin",
+    "license": "MIT",
+    "keywords": [
+        "craft",
+        "craftcms",
+        "craft-plugin",
+        "404",
+        "redirects",
+        "seo"
+    ],
+    "authors": [
+        {
+            "name": "Apogee",
+            "homepage": "https://apogee.gr"
+        }
+    ],
+    "support": {
+        "email": "info@apogee.gr",
+        "issues": "https://github.com/Apogee-Information-Systems/craft-website-404-redirects/issues",
+        "source": "https://github.com/Apogee-Information-Systems/craft-website-404-redirects",
+        "docs": "https://github.com/Apogee-Information-Systems/craft-website-404-redirects/blob/main/README.md"
+    },
+    "require": {
+        "php": ">=8.2",
+        "craftcms/cms": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Apogee\\Website404Redirects\\": "src/"
+        }
+    },
+    "extra": {
+        "handle": "website-404-redirects",
+        "name": "Website 404 Redirects",
+        "description": "Log public 404 paths and manage 301 redirects from the Craft CMS control panel",
+        "developer": "Apogee",
+        "developerUrl": "https://apogee.gr",
+        "documentationUrl": "https://github.com/Apogee-Information-Systems/craft-website-404-redirects/blob/main/README.md",
+        "class": "Apogee\\Website404Redirects\\Plugin"
+    }
+}
